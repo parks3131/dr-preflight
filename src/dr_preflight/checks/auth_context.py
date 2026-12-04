@@ -74,7 +74,8 @@ def _find_chat(tree: ast.Module) -> ast.FunctionDef | ast.AsyncFunctionDef | Non
 
 
 def check_file(path: Path, root: Path) -> CheckResult:
-    rel = path.relative_to(root) if path.is_relative_to(root) else path
+    # Forward slashes on every OS, so messages look the same on Windows.
+    rel = (path.relative_to(root) if path.is_relative_to(root) else path).as_posix()
     try:
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
     except SyntaxError as exc:
